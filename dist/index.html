@@ -119,14 +119,14 @@
             </p>
             <details class="more"><summary>Thresholds and gate</summary>
               <p class="note">Actual local-demo configuration. These heuristics are not LLM-judge faithfulness or answer-relevancy scores. DeepEval and RAGAS are opt-in, outside the default CI runner.</p>
-<pre aria-label="Evaluation configuration excerpt"><code>thresholds:
+<pre tabindex="0" aria-label="Evaluation configuration excerpt"><code>thresholds:
   keyword_recall: 0.55
   context_precision: 0.50
   faithfulness_heuristic: 0.45
 regression:
   max_mean_score_drop: 0.05</code></pre>
               <p class="note">Source: <a href="https://github.com/hemantjanrao/LLM-Eval/blob/main/eval.yaml" target="_blank" rel="noopener noreferrer">eval.yaml<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>. A baseline regression returns exit code 1. Baseline comparison is not an all-checks-pass gate.</p>
-<pre aria-label="Regression check from the public project documentation"><code>result = compare_reports(current, baseline)
+<pre tabindex="0" aria-label="Regression check from the public project documentation"><code>result = compare_reports(current, baseline)
 assert result.passed, result.issues</code></pre>
               <p class="links"><a href="https://github.com/hemantjanrao/LLM-Eval/blob/main/src/llm_eval_lab/regression.py" target="_blank" rel="noopener noreferrer">Gate implementation<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
             </details>
@@ -156,7 +156,7 @@ assert result.passed, result.issues</code></pre>
               <h4>Public companion framework</h4>
               <p>Independent portfolio implementation; employer source code is not published.</p>
             </div>
-<pre aria-label="Test commands"><code>npm run test:pr          # unit + API + smoke
+<pre tabindex="0" aria-label="Test commands"><code>npm run test:pr          # unit + API + smoke
 npm run test:regression
 npm run validate         # types + lint + format</code></pre>
             <p class="links">
@@ -206,7 +206,7 @@ npm run validate         # types + lint + format</code></pre>
           </details>
           <details class="more"><summary>Example upgrade-path check</summary>
             <p class="note">Illustrative pseudocode for the scenario above; not employer source code.</p>
-<pre><code>install(previous_version)
+<pre tabindex="0" aria-label="Code example"><code>install(previous_version)
 create_saved_application()
 upgrade_to(candidate_version)
 assert_saved_application_is_preserved()
