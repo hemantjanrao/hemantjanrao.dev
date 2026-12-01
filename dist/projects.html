@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Public QA and AI evaluation projects by Hemant Janrao: an EU AI Act RAG lab with a regression gate, a tiered Playwright framework, and a multi-tenant event-driven stack.">
+  <meta name="theme-color" content="#f3f4f0">
+  <title>Projects | Hemant Janrao</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="canonical" href="https://hemantjanrao.dev/projects.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hemantjanrao.dev/projects.html">
+  <meta property="og:title" content="Projects | Hemant Janrao">
+  <meta property="og:description" content="Public QA and AI evaluation projects you can inspect: eval gates, Playwright CI tiers, and multi-tenant integration testing.">
+  <meta property="og:image" content="https://hemantjanrao.dev/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="identity" href="./"><img src="./mark.svg" width="28" height="28" alt="" aria-hidden="true"><span>Hemant Janrao</span></a>
+      <nav aria-label="Main navigation">
+        <a href="./#work">Work</a><a href="./projects.html" aria-current="page">Projects</a><a href="./#approach">Approach</a><a href="./#experience">Experience</a><a class="nav-cta" href="./#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap page-hero" aria-labelledby="page-title">
+      <h1 id="page-title">Projects you can inspect</h1>
+      <p class="lede">My employers’ code is private, so I rebuild the hard parts in public. Each project below runs in CI and shows how I decide what to test, where to gate, and what a failure should tell you.</p>
+      <ul class="jump" aria-label="Projects on this page">
+        <li><a href="#ai-lab">AI compliance QA lab</a></li>
+        <li><a href="#playwright-framework">Playwright framework</a></li>
+                <li><a href="#llm-eval">LLM-Eval</a></li>
+      </ul>
+    </section>
+
+    <section class="wrap section projects" aria-label="Projects">
+
+
+      <article class="case project" id="ai-lab" aria-labelledby="p-ai-lab">
+        <div class="case-side">
+          <p class="case-org">ai-compliance-qa-lab <span>Python</span></p>
+          <p class="case-domain">RAG and agent evaluation</p>
+          <p class="case-result"><span class="mark pass" aria-hidden="true"></span><span><strong>4-layer eval pyramid</strong> with a regression gate on every PR</span></p>
+          <p class="updated">Updated June 2026</p>
+        </div>
+        <div class="case-main">
+          <h2 id="p-ai-lab">AI compliance QA lab</h2>
+          <p class="case-summary">A RAG app and a ReAct agent answering questions about the EU AI Act, built so I could test it the way a regulated company would: retrieval quality, hallucination, refusals, prompt injection, cost, and latency, all compared against a baseline before merge.</p>
+          <p class="stack"><span class="sr-only">Tools: </span>FastAPI, ChromaDB, Anthropic, OpenAI, RAGAS, DeepEval, promptfoo, Langfuse, GitHub Actions</p>
+
+          <div class="pyramid" role="img" aria-label="Evaluation pyramid. Bottom: unit tests, free, about 5 seconds, no API keys. Then adversarial and budget tests. Then DeepEval, G-Eval, metamorphic and bias tests. Top: RAGAS metrics, trajectory judge and promptfoo, slow and LLM-as-judge.">
+            <div style="--w:46%"><strong>RAGAS, trajectory judge, promptfoo</strong><span>slow, LLM-as-judge</span></div>
+            <div style="--w:64%"><strong>DeepEval, G-Eval, metamorphic, bias</strong><span>medium cost</span></div>
+            <div style="--w:82%"><strong>Adversarial and budget</strong><span>cheap, high signal</span></div>
+            <div style="--w:100%"><strong>Unit tests</strong><span>free, ~5 s, no API keys</span></div>
+          </div>
+
+          <div class="lab">
+            <div class="lab-head">
+              <h3>What blocks a merge</h3>
+              <p>Rules in <code>eval/gate.py</code>, comparing the current run with the committed baseline.</p>
+            </div>
+            <ul class="lab-rows">
+              <li><span><span class="mark pass" aria-hidden="true"></span>Absolute floors per metric</span><code>faithfulness ≥ 0.80</code></li>
+              <li><span><span class="mark pass" aria-hidden="true"></span>Faithfulness or relevance drop</span><code>&gt; 5 pts fails</code></li>
+              <li><span><span class="mark pass" aria-hidden="true"></span>p95 latency increase</span><code>&gt; 30% fails</code></li>
+              <li><span><span class="mark pass" aria-hidden="true"></span>Adversarial suites that passed before</span><code>must still pass</code></li>
+            </ul>
+            <p class="lab-note">Cost policy: pull requests run the free unit layer plus the fast eval tier; the full LLM-as-judge run is a manual workflow, and the baseline is only promoted after a green full run.</p>
+          </div>
+
+          <details class="more"><summary>Design decisions</summary>
+            <dl class="rar">
+              <div><dt>Retrieval</dt><dd>Hybrid BM25 and dense search fused with reciprocal rank fusion, then reranked, so retrieval failures can be measured separately from generation failures.</dd></div>
+              <div><dt>Security</dt><dd>Adversarial suites for the RAG app and the agent, including a poisoned-retrieval test for OWASP LLM08.</dd></div>
+              <div><dt>Agents</dt><dd>Tool-selection tests, golden trajectories, and an LLM trajectory judge for the four-tool agent.</dd></div>
+              <div><dt>Debugging</dt><dd>Langfuse traces for every RAG and agent call, to explain drift instead of only detecting it.</dd></div>
+            </dl>
+          </details>
+          <p class="links">
+            <a href="https://github.com/hemantjanrao/ai-compliance-qa-lab" target="_blank" rel="noopener noreferrer">Repository<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/hemantjanrao/ai-compliance-qa-lab/blob/main/eval/gate.py" target="_blank" rel="noopener noreferrer">Gate code<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/hemantjanrao/ai-compliance-qa-lab/blob/main/docs/EVAL_STRATEGY.md" target="_blank" rel="noopener noreferrer">Eval strategy<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="case project" id="playwright-framework" aria-labelledby="p-playwright">
+        <div class="case-side">
+          <p class="case-org">playwright-ts-framework <span>TypeScript</span></p>
+          <p class="case-domain">UI and API automation</p>
+          <p class="case-result"><span class="mark pass" aria-hidden="true"></span><span><strong>3 CI tiers</strong> PR, mock, and nightly regression</span></p>
+          <p class="updated">Updated November 2026</p>
+        </div>
+        <div class="case-main">
+          <h2 id="p-playwright">Tiered Playwright framework</h2>
+          <p class="case-summary">A strict-TypeScript framework where every test has a job and a time budget: fast contract and smoke checks on every pull request, mocked failure paths in isolation, and full regression overnight.</p>
+          <p class="stack"><span class="sr-only">Tools: </span>Playwright, TypeScript, Zod, MSW, WireMock, Testcontainers, GitHub Actions</p>
+          <div class="lab">
+            <div class="lab-head"><h3>Which tests run when</h3><p>From the repository’s <code>package.json</code> and workflows.</p></div>
+            <ul class="lab-rows">
+              <li><span>Every pull request: unit, API contracts, <code>@smoke</code></span><code>~10 s</code></li>
+              <li><span>Mocked dependencies: MSW, Docker, <code>page.route</code></span><code>PR + push</code></li>
+              <li><span>Full <code>@regression</code>, sharded</span><code>nightly 02:00</code></li>
+              <li><span>Known-flaky tests isolated under <code>@quarantine</code></span><code>opt-in run</code></li>
+              <li><span>Types, lint, format</span><code>npm run validate</code></li>
+            </ul>
+          </div>
+          <details class="more"><summary>Design decisions</summary>
+            <dl class="rar">
+              <div><dt>Contracts</dt><dd>API responses are validated with Zod schemas, so a changed field fails with a readable diff instead of a vague UI error later.</dd></div>
+              <div><dt>Layers</dt><dd>Few UI end-to-end tests, more API contracts, and unit tests for framework logic: the lowest useful layer first.</dd></div>
+              <div><dt>Flaky tests</dt><dd>Known-flaky tests are tagged <code>@quarantine</code> and run separately, so they stay visible without blocking pull requests.</dd></div>
+              <div><dt>Failure paths</dt><dd>MSW and route interception make error states testable on demand instead of waiting for a backend to break.</dd></div>
+            </dl>
+          </details>
+          <p class="links">
+            <a href="https://github.com/hemantjanrao/playwright-ts-framework" target="_blank" rel="noopener noreferrer">Repository<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/hemantjanrao/playwright-ts-framework#ci-tiers" target="_blank" rel="noopener noreferrer">CI tiers<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </p>
+        </div>
+      </article>
+
+
+      <article class="case project" id="llm-eval" aria-labelledby="p-llm">
+        <div class="case-side">
+          <p class="case-org">LLM-Eval <span>Python</span></p>
+          <p class="case-domain">Evaluation fundamentals</p>
+          <p class="case-result"><span class="mark pass" aria-hidden="true"></span><span><strong>Deterministic checks first</strong> with LLM-as-judge as an opt-in</span></p>
+          <p class="updated">Updated June 2026</p>
+        </div>
+        <div class="case-main">
+          <h2 id="p-llm">LLM-Eval</h2>
+          <p class="case-summary">A deliberately small RAG app for separating retriever quality from generator quality, with a baseline comparison that fails CI on regressions. Its committed baseline keeps one failing check visible: context precision 0.416 against a 0.50 threshold.</p>
+          <p class="stack"><span class="sr-only">Tools: </span>Python, pytest, DeepEval, RAGAS, Poetry, GitHub Actions</p>
+          <p class="links">
+            <a href="https://github.com/hemantjanrao/LLM-Eval" target="_blank" rel="noopener noreferrer">Repository<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://github.com/hemantjanrao/LLM-Eval/blob/main/src/llm_eval_lab/regression.py" target="_blank" rel="noopener noreferrer">Regression gate<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div>
+          <h2 id="contact-title">Want to talk through one of these?</h2>
+          <p>I’m happy to walk through the decisions, the trade-offs, and what I’d do differently in a real team.</p>
+        </div>
+        <div class="contact-links">
+          <a class="btn btn-primary" href="mailto:hemantjanrao@gmail.com">Email me</a>
+          <a class="btn btn-secondary" href="./Hemant_Janrao_CV.pdf" download>Download CV <span class="btn-meta">PDF</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer"><span>Hemant Janrao, Quality Engineering</span><a href="#top">Back to top</a></footer>
+</body>
+</html>
